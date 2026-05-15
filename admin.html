@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#3b8526" />
+<title>Admin — VANTAGE MINE MOD</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231c2418'/%3E%3Crect x='6' y='6' width='20' height='20' fill='%2356b144'/%3E%3C/svg%3E" />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--grass:#56b144;--grass-dark:#3b8526;--ink:#1c2418;--bg:#f5f7f2;--card:#fff;--muted:#6b7563;--border:#e6ebe1;--danger:#c93434;--shadow:0 6px 20px rgba(0,0,0,.06)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif}
+button{cursor:pointer;font-family:inherit;border:none}
+a{color:var(--grass-dark)}
+
+/* Login */
+#login{position:fixed;inset:0;background:linear-gradient(135deg,#1c2418,#2c3a25);display:flex;align-items:center;justify-content:center;z-index:100}
+#login .box{background:#fff;padding:28px;border-radius:20px;width:90%;max-width:380px;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+#login .logo{width:64px;height:64px;background:linear-gradient(135deg,#7ec956,#3b8526);border-radius:18px;margin:0 auto 14px;display:grid;place-items:center;color:#fff;font-weight:800;font-family:'Press Start 2P',sans-serif;font-size:18px}
+#login h1{margin:0;text-align:center;font-size:18px}
+#login p{text-align:center;color:var(--muted);font-size:12px;margin:6px 0 18px}
+#login input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;margin-bottom:10px}
+#login button{width:100%;padding:13px;background:linear-gradient(135deg,#56b144,#3b8526);color:#fff;border-radius:10px;font-weight:700;font-size:14px}
+#login .hint{font-size:11px;color:var(--muted);text-align:center;margin-top:12px}
+
+/* Layout */
+.app{display:none;min-height:100vh}
+.app.on{display:flex}
+@media (max-width:860px){.app{flex-direction:column}}
+.side{width:240px;background:#1c2418;color:#fff;padding:18px 12px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+@media (max-width:860px){.side{width:100%;height:auto;position:sticky;top:0;z-index:30;display:flex;flex-direction:column;padding:10px}}
+.side .brand{display:flex;align-items:center;gap:10px;padding:8px;margin-bottom:14px}
+.side .brand .l{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#7ec956,#3b8526);display:grid;place-items:center;font-family:'Press Start 2P',sans-serif;font-size:12px}
+.side .brand b{font-size:14px}
+.side .brand small{display:block;font-size:10px;color:#9aa89a;font-family:'Press Start 2P',sans-serif;margin-top:2px}
+.nav{display:flex;flex-direction:column;gap:4px}
+@media (max-width:860px){.nav{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}.nav::-webkit-scrollbar{display:none}}
+.nav button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:transparent;color:#cbd6c2;font-size:13px;font-weight:600;text-align:left;flex-shrink:0}
+.nav button:hover{background:#283223;color:#fff}
+.nav button.on{background:linear-gradient(135deg,#56b144,#3b8526);color:#fff}
+.main{flex:1;padding:20px;max-width:100%;overflow-x:hidden}
+@media (max-width:860px){.main{padding:14px}}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.head h2{margin:0;font-size:22px}
+.head .sub{color:var(--muted);font-size:13px;margin-top:2px}
+
+/* Cards */
+.card{background:var(--card);border-radius:14px;padding:16px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:860px){.grid2,.grid4{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.grid4{grid-template-columns:1fr 1fr}}
+.stat{background:linear-gradient(135deg,#fff,#f6fbf1);border:1px solid var(--border);border-radius:14px;padding:16px}
+.stat .l{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700}
+.stat .v{font-size:26px;font-weight:800;color:var(--grass-dark);margin-top:6px}
+
+/* Forms */
+label{display:block;font-size:12px;font-weight:700;color:var(--ink);margin:10px 0 4px}
+input[type=text],input[type=url],input[type=number],input[type=password],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:90px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:160px}
+.btn{padding:10px 16px;border-radius:10px;background:var(--grass-dark);color:#fff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.btn.ghost{background:#f0f4ec;color:var(--ink)}
+.btn.danger{background:var(--danger)}
+.btn.sm{padding:6px 10px;font-size:12px}
+
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:middle}
+th{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700;background:#fafbf8}
+tr:hover td{background:#fafbf8}
+.thumb-sm{width:40px;height:40px;border-radius:8px;object-fit:cover;background:#dce5d4}
+.tag{display:inline-block;padding:3px 8px;border-radius:6px;background:#eaf5e2;color:var(--grass-dark);font-size:11px;font-weight:700}
+.tag.hot{background:#ffe6cc;color:#d97706}
+
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.toolbar input{flex:1;min-width:200px}
+
+.section{display:none}
+.section.on{display:block}
+
+.mt{margin-top:14px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+
+.toast-wrap{position:fixed;top:14px;right:14px;z-index:300;display:flex;flex-direction:column;gap:8px}
+.toast{background:#1c2418;color:#fff;padding:12px 16px;border-radius:10px;font-size:13px;font-weight:600;animation:slideIn .3s;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast.ok{background:#3b8526}.toast.err{background:#c93434}
+@keyframes slideIn{from{transform:translateX(20px);opacity:0}}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:16px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto}
+.modal .head2{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:2}
+.modal .head2 h3{margin:0;font-size:16px}
+.modal .body{padding:20px}
+.modal .foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;background:#fafbf8;position:sticky;bottom:0}
+
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600}
+.switch input{display:none}
+.switch .track{width:38px;height:22px;background:#cfd6c8;border-radius:999px;position:relative;transition:.2s}
+.switch .track:after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.switch input:checked+.track{background:var(--grass)}
+.switch input:checked+.track:after{transform:translateX(16px)}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div id="login">
+  <div class="box">
+    <div class="logo">VMM</div>
+    <h1>Admin Login</h1>
+    <p>VANTAGE MINE MOD Control Panel</p>
+    <input id="pw" type="password" placeholder="Admin password" />
+    <button onclick="doLogin()">Sign in</button>
+    <div class="hint">Default password: <b>admin123</b> (change in Settings)</div>
+  </div>
+</div>
+
+<!-- App -->
+<div class="app" id="app">
+  <aside class="side">
+    <div class="brand"><div class="l">VMM</div><div><b>Vantage Mine</b><small>ADMIN</small></div></div>
+    <div class="nav" id="nav">
+      <button data-s="dashboard" class="on">📊 Dashboard</button>
+      <button data-s="mods">🧩 Mods & Uploads</button>
+      <button data-s="banners">🖼 Banners</button>
+      <button data-s="categories">🗂 Categories</button>
+      <button data-s="notifications">🔔 Notifications</button>
+      <button data-s="social">🌐 Social Links</button>
+      <button data-s="settings">⚙ Settings</button>
+      <button data-s="data">💾 Backup</button>
+      <button onclick="window.open('index.html','_blank')">↗ View Site</button>
+      <button onclick="doLogout()" style="color:#ff7a7a">⏻ Logout</button>
+    </div>
+  </aside>
+  <main class="main">
+
+    <!-- Dashboard -->
+    <section class="section on" id="s-dashboard">
+      <div class="head"><div><h2>Dashboard</h2><div class="sub">Overview of your hub</div></div></div>
+      <div class="grid4">
+        <div class="stat"><div class="l">Total Mods</div><div class="v" id="kMods">0</div></div>
+        <div class="stat"><div class="l">Banners</div><div class="v" id="kBanners">0</div></div>
+        <div class="stat"><div class="l">Downloads</div><div class="v" id="kDl">0</div></div>
+        <div class="stat"><div class="l">Page Views</div><div class="v" id="kViews">0</div></div>
+      </div>
+      <div class="card mt">
+        <h3 style="margin:0 0 10px">Top Mods</h3>
+        <div id="topMods"></div>
+      </div>
+    </section>
+
+    <!-- Mods -->
+    <section class="section" id="s-mods">
+      <div class="head"><div><h2>Mods & Uploads</h2><div class="sub">Add or manage all uploads</div></div>
+        <button class="btn" onclick="openMod()">+ New Upload</button>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <input id="modSearch" placeholder="Search uploads..." oninput="renderMods()"/>
+          <select id="modFilter" onchange="renderMods()"><option value="">All categories</option></select>
+        </div>
+        <div style="overflow-x:auto"><table id="modTbl"></table></div>
+      </div>
+    </section>
+
+    <!-- Banners -->
+    <section class="section" id="s-banners">
+      <div class="head"><div><h2>Banners</h2><div class="sub">Slider banners on home page</div></div>
+        <button class="btn" onclick="openBanner()">+ New Banner</button>
+      </div>
+      <div class="card"><div style="overflow-x:auto"><table id="bannerTbl"></table></div></div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section" id="s-categories">
+      <div class="head"><div><h2>Categories</h2><div class="sub">Manage upload categories</div></div></div>
+      <div class="card">
+        <div class="row">
+          <input id="newCat" placeholder="Category name (e.g. Shaders)"/>
+          <button class="btn" onclick="addCat()">Add</button>
+        </div>
+        <div id="catList" class="mt"></div>
+      </div>
+    </section>
+
+    <!-- Notifications -->
+    <section class="section" id="s-notifications">
+      <div class="head"><div><h2>Notifications</h2><div class="sub">Send announcements to users</div></div></div>
+      <div class="card">
+        <label>Title</label><input id="nTitle"/>
+        <label>Message</label><textarea id="nBody"></textarea>
+        <div class="mt"><button class="btn" onclick="sendNotif()">Send</button></div>
+      </div>
+      <div class="card mt"><h3 style="margin:0 0 10px">History</h3><div id="notifList"></div></div>
+    </section>
+
+    <!-- Social -->
+    <section class="section" id="s-social">
+      <div class="head"><div><h2>Social Links</h2><div class="sub">Used in download verification & footer</div></div></div>
+      <div class="card">
+        <label>YouTube channel URL</label><input id="sYt" type="url" placeholder="https://youtube.com/@yourchannel"/>
+        <label>Telegram URL (optional — adds verification step)</label><input id="sTg" type="url" placeholder="https://t.me/yourchannel"/>
+        <label>WhatsApp URL (optional — adds verification step)</label><input id="sWa" type="url" placeholder="https://whatsapp.com/channel/..."/>
+        <div class="mt"><button class="btn" onclick="saveSocial()">Save</button></div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="section" id="s-settings">
+      <div class="head"><div><h2>Settings</h2></div></div>
+      <div class="card">
+        <label>Site name</label><input id="setName"/>
+        <div class="mt"><label class="switch"><input type="checkbox" id="setMaint"/><span class="track"></span> Maintenance mode</label></div>
+        <div class="mt"><label class="switch"><input type="checkbox" id="setSound"/><span class="track"></span> Default sounds ON</label></div>
+        <label class="mt">Change admin password</label><input id="setPw" type="password" placeholder="Leave blank to keep current"/>
+        <div class="mt"><button class="btn" onclick="saveSettings()">Save settings</button></div>
+      </div>
+    </section>
+
+    <!-- Backup -->
+    <section class="section" id="s-data">
+      <div class="head"><div><h2>Backup & Restore</h2><div class="sub">Export or import all data</div></div></div>
+      <div class="card">
+        <p style="color:var(--muted);font-size:13px;margin:0 0 12px">Data is stored locally in this browser. Export regularly to keep a backup.</p>
+        <div class="row">
+          <button class="btn" onclick="exportData()">⬇ Export JSON</button>
+          <button class="btn ghost" onclick="document.getElementById('imp').click()">⬆ Import JSON</button>
+          <button class="btn danger" onclick="wipeAll()">🗑 Reset everything</button>
+        </div>
+        <input id="imp" type="file" accept="application/json" style="display:none" onchange="importData(event)"/>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Mod modal -->
+<div class="modal" id="mModal">
+  <div class="box">
+    <div class="head2"><h3 id="mTitle">New Upload</h3><button class="btn ghost sm" onclick="closeMod()">✕</button></div>
+    <div class="body">
+      <input type="hidden" id="mId"/>
+      <label>Title *</label><input id="mName"/>
+      <div class="row">
+        <div><label>Category *</label><select id="mCat"></select></div>
+        <div><label>Minecraft version</label><input id="mVer" placeholder="e.g. 1.20"/></div>
+      </div>
+      <div class="row">
+        <div><label>File size</label><input id="mSize" placeholder="e.g. 24 MB"/></div>
+        <div><label>&nbsp;</label>
+          <label class="switch"><input type="checkbox" id="mTrend"/><span class="track"></span> Trending / featured</label>
+        </div>
+      </div>
+      <label>Thumbnail image URL</label><input id="mThumb" type="url"/>
+      <label>Banner image URL (detail page)</label><input id="mBanner" type="url"/>
+      <label>YouTube setup video URL</label><input id="mYt" type="url" placeholder="https://youtube.com/watch?v=..."/>
+      <label>Or direct video URL</label><input id="mVid" type="url"/>
+      <label>YouTube verification video URL (subscribe/like/comment gate)</label><input id="mVerify" type="url"/>
+      <label>Download URL (MediaFire / direct) *</label><input id="mDl" type="url"/>
+      <label>Update notes / description</label><textarea id="mNotes"></textarea>
+    </div>
+    <div class="foot"><button class="btn ghost" onclick="closeMod()">Cancel</button><button class="btn" onclick="saveMod()">Save Upload</button></div>
+  </div>
+</div>
+
+<!-- Banner modal -->
+<div class="modal" id="bModal">
+  <div class="box">
+    <div class="head2"><h3 id="bTitle">New Banner</h3><button class="btn ghost sm" onclick="closeBanner()">✕</button></div>
+    <div class="body">
+      <input type="hidden" id="bId"/>
+      <label>Title</label><input id="bName"/>
+      <label>Subtitle</label><input id="bSub"/>
+      <label>Tag (e.g. NEW, HOT)</label><input id="bTag"/>
+      <label>Image URL</label><input id="bImg" type="url"/>
+      <label>Video URL (mp4)</label><input id="bVid" type="url"/>
+      <label>YouTube URL</label><input id="bYt" type="url"/>
+      <label>Click link (optional)</label><input id="bLink" type="url"/>
+      <div class="mt"><label class="switch"><input type="checkbox" id="bAct" checked/><span class="track"></span> Active</label></div>
+    </div>
+    <div class="foot"><button class="btn ghost" onclick="closeBanner()">Cancel</button><button class="btn" onclick="saveBanner()">Save Banner</button></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+const STORE='vmm_data_v1';
+const PW_KEY='vmm_admin_pw';
+const defaults={mods:[],banners:[],categories:['Mods','Shaders','Texture Packs','Resource Packs','Addons','Maps','Skins','UI Packs','Tools'],social:{youtube:'',telegram:'',whatsapp:''},settings:{soundOn:true,maintenance:false,siteName:'VANTAGE MINE MOD'},notifications:[],stats:{downloads:0,views:0}};
+function load(){try{const d=JSON.parse(localStorage.getItem(STORE));return {...defaults,...(d||{}),settings:{...defaults.settings,...(d?.settings||{})},social:{...defaults.social,...(d?.social||{})}}}catch{return {...defaults}}}
+function save(){localStorage.setItem(STORE,JSON.stringify(D));window.dispatchEvent(new Event('vmm-changed'))}
+let D=load();
+function uid(){return Math.random().toString(36).slice(2,10)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(m,t=''){const el=document.createElement('div');el.className='toast '+t;el.textContent=m;document.getElementById('toasts').appendChild(el);setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),300)},2400)}
+
+/* Login */
+function getPw(){return localStorage.getItem(PW_KEY)||'admin123'}
+function doLogin(){const v=document.getElementById('pw').value;if(v===getPw()){sessionStorage.setItem('vmm_auth','1');showApp()}else{toast('Wrong password','err')}}
+function doLogout(){sessionStorage.removeItem('vmm_auth');location.reload()}
+function showApp(){document.getElementById('login').style.display='none';document.getElementById('app').classList.add('on');renderAll()}
+if(sessionStorage.getItem('vmm_auth')==='1')showApp();
+document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+/* Nav */
+document.querySelectorAll('#nav button[data-s]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button[data-s]').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.section').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));
+  if(b.dataset.s==='settings')loadSettings();
+  if(b.dataset.s==='social')loadSocial();
+});
+
+/* ==== Dashboard ==== */
+function renderDash(){
+  document.getElementById('kMods').textContent=D.mods.length;
+  document.getElementById('kBanners').textContent=D.banners.length;
+  document.getElementById('kDl').textContent=D.stats.downloads||0;
+  document.getElementById('kViews').textContent=D.stats.views||0;
+  const top=D.mods.slice().sort((a,b)=>(b.downloads||0)-(a.downloads||0)).slice(0,5);
+  document.getElementById('topMods').innerHTML=top.length?top.map(m=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+      ${m.thumb?`<img class="thumb-sm" src="${esc(m.thumb)}"/>`:`<div class="thumb-sm"></div>`}
+      <div style="flex:1"><b>${esc(m.title)}</b><div style="font-size:11px;color:var(--muted)">${esc(m.category||'')}</div></div>
+      <div style="font-size:13px;font-weight:700;color:var(--grass-dark)">${m.downloads||0} dl</div>
+    </div>`).join(''):'<div class="empty">No uploads yet</div>';
+}
+
+/* ==== Mods ==== */
+function renderMods(){
+  const sel=document.getElementById('modFilter');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">All categories</option>'+D.categories.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
+  const q=(document.getElementById('modSearch').value||'').toLowerCase();
+  const f=sel.value;
+  let list=D.mods.slice().reverse();
+  if(f)list=list.filter(m=>m.category===f);
+  if(q)list=list.filter(m=>(m.title||'').toLowerCase().includes(q));
+  const t=document.getElementById('modTbl');
+  if(!list.length){t.innerHTML=`<tbody><tr><td><div class="empty">No uploads. Click "+ New Upload" to add one.</div></td></tr></tbody>`;return}
+  t.innerHTML=`<thead><tr><th></th><th>Title</th><th>Category</th><th>Version</th><th>Downloads</th><th></th></tr></thead><tbody>
+    ${list.map(m=>`<tr>
+      <td>${m.thumb?`<img class="thumb-sm" src="${esc(m.thumb)}"/>`:`<div class="thumb-sm"></div>`}</td>
+      <td><b>${esc(m.title)}</b> ${m.trending?'<span class="tag hot">HOT</span>':''}</td>
+      <td><span class="tag">${esc(m.category||'-')}</span></td>
+      <td>${esc(m.version||'-')}</td>
+      <td>${m.downloads||0}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn ghost sm" onclick="openMod('${m.id}')">Edit</button>
+        <button class="btn danger sm" onclick="delMod('${m.id}')">Del</button>
+      </td>
+    </tr>`).join('')}</tbody>`;
+}
+function openMod(id){
+  const m=id?D.mods.find(x=>x.id===id):{};
+  document.getElementById('mTitle').textContent=id?'Edit Upload':'New Upload';
+  document.getElementById('mId').value=id||'';
+  document.getElementById('mName').value=m.title||'';
+  const cs=document.getElementById('mCat');cs.innerHTML=D.categories.map(c=>`<option ${c===m.category?'selected':''}>${esc(c)}</option>`).join('');
+  document.getElementById('mVer').value=m.version||'';
+  document.getElementById('mSize').value=m.size||'';
+  document.getElementById('mTrend').checked=!!m.trending;
+  document.getElementById('mThumb').value=m.thumb||'';
+  document.getElementById('mBanner').value=m.banner||'';
+  document.getElementById('mYt').value=m.youtube||'';
+  document.getElementById('mVid').value=m.video||'';
+  document.getElementById('mVerify').value=m.verifyVideo||'';
+  document.getElementById('mDl').value=m.download||'';
+  document.getElementById('mNotes').value=m.notes||'';
+  document.getElementById('mModal').classList.add('on');
+}
+function closeMod(){document.getElementById('mModal').classList.remove('on')}
+function saveMod(){
+  const id=document.getElementById('mId').value;
+  const obj={
+    id:id||uid(),
+    title:document.getElementById('mName').value.trim(),
+    category:document.getElementById('mCat').value,
+    version:document.getElementById('mVer').value.trim(),
+    size:document.getElementById('mSize').value.trim(),
+    trending:document.getElementById('mTrend').checked,
+    thumb:document.getElementById('mThumb').value.trim(),
+    banner:document.getElementById('mBanner').value.trim(),
+    youtube:document.getElementById('mYt').value.trim(),
+    video:document.getElementById('mVid').value.trim(),
+    verifyVideo:document.getElementById('mVerify').value.trim(),
+    download:document.getElementById('mDl').value.trim(),
+    notes:document.getElementById('mNotes').value.trim(),
+  };
+  if(!obj.title){toast('Title required','err');return}
+  if(!obj.download){toast('Download URL required','err');return}
+  if(id){const i=D.mods.findIndex(x=>x.id===id);obj.downloads=D.mods[i].downloads||0;obj.views=D.mods[i].views||0;D.mods[i]=obj}
+  else{obj.downloads=0;obj.views=0;obj.createdAt=Date.now();D.mods.push(obj)}
+  save();renderAll();closeMod();toast('Saved','ok');
+}
+function delMod(id){if(!confirm('Delete this upload?'))return;D.mods=D.mods.filter(x=>x.id!==id);save();renderAll();toast('Deleted','ok')}
+
+/* ==== Banners ==== */
+function renderBanners(){
+  const t=document.getElementById('bannerTbl');
+  if(!D.banners.length){t.innerHTML=`<tbody><tr><td><div class="empty">No banners. Add one to show on home page.</div></td></tr></tbody>`;return}
+  t.innerHTML=`<thead><tr><th></th><th>Title</th><th>Type</th><th>Active</th><th></th></tr></thead><tbody>
+    ${D.banners.map(b=>`<tr>
+      <td>${b.image?`<img class="thumb-sm" src="${esc(b.image)}"/>`:`<div class="thumb-sm"></div>`}</td>
+      <td><b>${esc(b.title||'(untitled)')}</b><div style="font-size:11px;color:var(--muted)">${esc(b.subtitle||'')}</div></td>
+      <td>${b.youtube?'YouTube':b.video?'Video':'Image'}</td>
+      <td>${b.active!==false?'<span class="tag">ON</span>':'<span class="tag" style="background:#fee;color:#c93434">OFF</span>'}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn ghost sm" onclick="openBanner('${b.id}')">Edit</button>
+        <button class="btn danger sm" onclick="delBanner('${b.id}')">Del</button>
+      </td>
+    </tr>`).join('')}</tbody>`;
+}
+function openBanner(id){
+  const b=id?D.banners.find(x=>x.id===id):{active:true};
+  document.getElementById('bTitle').textContent=id?'Edit Banner':'New Banner';
+  document.getElementById('bId').value=id||'';
+  document.getElementById('bName').value=b.title||'';
+  document.getElementById('bSub').value=b.subtitle||'';
+  document.getElementById('bTag').value=b.tag||'';
+  document.getElementById('bImg').value=b.image||'';
+  document.getElementById('bVid').value=b.video||'';
+  document.getElementById('bYt').value=b.youtube||'';
+  document.getElementById('bLink').value=b.link||'';
+  document.getElementById('bAct').checked=b.active!==false;
+  document.getElementById('bModal').classList.add('on');
+}
+function closeBanner(){document.getElementById('bModal').classList.remove('on')}
+function saveBanner(){
+  const id=document.getElementById('bId').value;
+  const obj={
+    id:id||uid(),
+    title:document.getElementById('bName').value.trim(),
+    subtitle:document.getElementById('bSub').value.trim(),
+    tag:document.getElementById('bTag').value.trim(),
+    image:document.getElementById('bImg').value.trim(),
+    video:document.getElementById('bVid').value.trim(),
+    youtube:document.getElementById('bYt').value.trim(),
+    link:document.getElementById('bLink').value.trim(),
+    active:document.getElementById('bAct').checked,
+  };
+  if(id){const i=D.banners.findIndex(x=>x.id===id);D.banners[i]=obj}
+  else D.banners.push(obj);
+  save();renderAll();closeBanner();toast('Saved','ok');
+}
+function delBanner(id){if(!confirm('Delete banner?'))return;D.banners=D.banners.filter(x=>x.id!==id);save();renderAll();toast('Deleted','ok')}
+
+/* ==== Categories ==== */
+function renderCats(){
+  const w=document.getElementById('catList');
+  w.innerHTML=D.categories.map((c,i)=>`<div style="display:flex;gap:8px;align-items:center;padding:8px 12px;background:#fafbf8;border:1px solid var(--border);border-radius:10px;margin-bottom:6px">
+    <span style="flex:1;font-weight:600">${esc(c)}</span>
+    <button class="btn danger sm" onclick="delCat(${i})">Remove</button>
+  </div>`).join('')||'<div class="empty">No categories</div>';
+}
+function addCat(){const v=document.getElementById('newCat').value.trim();if(!v)return;if(D.categories.includes(v)){toast('Already exists','err');return}D.categories.push(v);save();document.getElementById('newCat').value='';renderAll()}
+function delCat(i){if(!confirm('Remove this category?'))return;D.categories.splice(i,1);save();renderAll()}
+
+/* ==== Notifications ==== */
+function sendNotif(){const t=document.getElementById('nTitle').value.trim(),b=document.getElementById('nBody').value.trim();if(!t){toast('Title required','err');return}D.notifications.push({title:t,body:b,at:Date.now()});save();document.getElementById('nTitle').value='';document.getElementById('nBody').value='';renderNotif();toast('Sent','ok')}
+function renderNotif(){const w=document.getElementById('notifList');const list=D.notifications.slice().reverse();w.innerHTML=list.length?list.map((n,i)=>`<div style="padding:10px;border-bottom:1px solid var(--border);display:flex;gap:10px"><div style="flex:1"><b>${esc(n.title)}</b><div style="font-size:12px;color:var(--muted)">${esc(n.body||'')}</div><div style="font-size:10px;color:#aaa">${new Date(n.at).toLocaleString()}</div></div><button class="btn danger sm" onclick="delNotif(${list.length-1-i})">Del</button></div>`).join(''):'<div class="empty">No notifications</div>'}
+function delNotif(i){D.notifications.splice(i,1);save();renderNotif()}
+
+/* ==== Social ==== */
+function loadSocial(){document.getElementById('sYt').value=D.social.youtube||'';document.getElementById('sTg').value=D.social.telegram||'';document.getElementById('sWa').value=D.social.whatsapp||''}
+function saveSocial(){D.social.youtube=document.getElementById('sYt').value.trim();D.social.telegram=document.getElementById('sTg').value.trim();D.social.whatsapp=document.getElementById('sWa').value.trim();save();toast('Saved','ok')}
+
+/* ==== Settings ==== */
+function loadSettings(){document.getElementById('setName').value=D.settings.siteName||'';document.getElementById('setMaint').checked=!!D.settings.maintenance;document.getElementById('setSound').checked=!!D.settings.soundOn}
+function saveSettings(){D.settings.siteName=document.getElementById('setName').value.trim()||'VANTAGE MINE MOD';D.settings.maintenance=document.getElementById('setMaint').checked;D.settings.soundOn=document.getElementById('setSound').checked;const np=document.getElementById('setPw').value;if(np){localStorage.setItem(PW_KEY,np);toast('Password updated','ok')}save();toast('Settings saved','ok')}
+
+/* ==== Backup ==== */
+function exportData(){const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vmm-backup-'+Date.now()+'.json';a.click()}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{D=JSON.parse(r.result);save();renderAll();toast('Imported','ok')}catch{toast('Invalid file','err')}};r.readAsText(f)}
+function wipeAll(){if(!confirm('Delete ALL data? This cannot be undone.'))return;localStorage.removeItem(STORE);D=load();save();renderAll();toast('Reset complete','ok')}
+
+/* ==== Render ==== */
+function renderAll(){D=load();renderDash();renderMods();renderBanners();renderCats();renderNotif()}
+window.addEventListener('storage',e=>{if(e.key===STORE)renderAll()});
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="robots" content="noindex,nofollow" />
+<title>VANTAGE MINE MOD — Failsafe Server</title>
+<style>
+  :root{--g:#22c55e;--bg:#0b1d12;--fg:#eafff0;--mut:#9fc4ad}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:radial-gradient(1200px 600px at 50% -10%,#143824 0%,var(--bg) 60%);color:var(--fg);font-family:ui-sans-serif,system-ui,Segoe UI,Roboto,Arial}
+  .wrap{min-height:100%;display:grid;place-items:center;padding:24px}
+  .card{max-width:520px;width:100%;border:1px solid #1f5236;background:linear-gradient(180deg,#0f2a1c,#0b1d12);border-radius:18px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  h1{margin:0 0 8px;font-size:22px}
+  p{color:var(--mut);line-height:1.55;margin:6px 0}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  a.btn{flex:1;text-align:center;background:linear-gradient(180deg,#2ee06a,#16a34a);color:#062014;padding:12px 14px;border-radius:12px;text-decoration:none;font-weight:800;letter-spacing:.3px}
+  a.alt{background:#0e2418;color:var(--fg);border:1px solid #1f5236}
+  .pix{display:inline-block;width:14px;height:14px;background:var(--g);box-shadow:14px 0 0 var(--g),0 14px 0 var(--g),14px 14px 0 #16a34a;margin-right:18px;vertical-align:middle}
+  .meta{margin-top:14px;font-size:12px;color:#6f9a82}
+  .bar{height:6px;background:#0e2418;border-radius:6px;overflow:hidden;margin-top:14px}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#84cc16);animation:fill 4s ease forwards}
+  @keyframes fill{to{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div><span class="pix"></span><strong>VANTAGE MINE MOD</strong></div>
+    <h1>Failsafe Server Active</h1>
+    <p>Main app is loading from a backup channel. This page guarantees uptime if routing, cache or CDN issues occur.</p>
+    <div class="bar"><i></i></div>
+    <div class="row">
+      <a class="btn" href="./index.html">Open App</a>
+      <a class="btn alt" href="./index.html?safe=1">Safe Mode</a>
+    </div>
+    <p class="meta">Auto-redirecting in <span id="t">5</span>s · Build stable through 2026.</p>
+  </div>
+</div>
+<script>
+  let n=5;const t=document.getElementById('t');
+  const i=setInterval(()=>{n--;t.textContent=n;if(n<=0){clearInterval(i);location.replace('./index.html')}},1000);
+  // tiny health beacon
+  try{localStorage.setItem('vmm_failsafe_last', String(Date.now()))}catch(e){}
+</script>
+</body>
+</html>
